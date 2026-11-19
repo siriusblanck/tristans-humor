@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newYorkDate, weekStart } from "../src/lib/owl-post/dates";
+import { WELCOME_STORAGE_KEY } from "../src/app/_front-page/boot-script";
 import { removeOwl, seedOwl, type OwlFixture } from "./fixtures";
 
 /* Signed-out journeys (Google OAuth itself is not automated):
@@ -27,7 +28,7 @@ const dock = (page: Page) => page.getByRole("group", { name: "Points for this ow
 
 /** Opens the front page with this week's delivery already seen. */
 async function openFrontPage(page: Page, path = "/") {
-  await page.addInitScript((key) => localStorage.setItem(key, "1"), deliveredKey);
+  await page.addInitScript((keys) => keys.forEach((key) => localStorage.setItem(key, "1")), [deliveredKey, WELCOME_STORAGE_KEY]);
   await page.goto(path);
   await expect(front(page)).toBeVisible();
 }
@@ -46,9 +47,12 @@ async function browseTo(page: Page, caption: string) {
 test.describe("the weekly delivery", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  test("plays on the first visit, can be skipped, and doesn't replay", async ({ page }) => {
+  test("opens on the welcome, enters to the owl, can be skipped, and doesn't replay", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-intro", /play|dock/);
+    await expect(page.getByRole("heading", { name: /Welcome to Hog Wumbia/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip" })).toBeHidden();
+    await page.getByRole("button", { name: "Enter", exact: true }).click();
     await page.getByRole("button", { name: "Skip" }).click();
     await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

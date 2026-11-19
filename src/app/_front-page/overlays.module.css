@@ -111,6 +111,9 @@
   z-index: 2;
 }
 
+/* The ghost button style sets a display, so `hidden` needs restating. */
+.skip[hidden] { display: none; }
+
 @media not ((min-width: 1024px) and (min-height: 600px)) {
   .courier { transform: translate(calc(100vw + 60px), -170px) scale(0.8); }
 

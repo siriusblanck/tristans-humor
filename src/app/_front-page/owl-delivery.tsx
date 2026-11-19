@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, type RefObject } from "react";
 import { OwlArt, Seal } from "./art";
 import { deliveryKey } from "./boot-script";
 import { dealInPage, deliverLetter, makeTiming, type DeliveryParts } from "./delivery-choreography";
@@ -9,7 +9,6 @@ import type { Prompt } from "./types";
 import controls from "./controls.module.css";
 import styles from "./overlays.module.css";
 import WelcomeStory, { playWelcome, WELCOME_KEY } from "./welcome-story";
-import welcomeStyles from "./welcome.module.css";
 
 declare global {
   interface Window { __hwIntro?: boolean }
@@ -58,11 +57,14 @@ export default function OwlDelivery({ weekKey, prompt, weekLabel, replay, welcom
   const skipping = useRef(false);
   const waiters = useRef<Array<() => void>>([]);
   const welcome = useRef<HTMLDivElement>(null);
-  const storyControls = useRef<HTMLDivElement>(null);
-  const paused = useRef(false);
-  const [pauseLabel, setPauseLabel] = useState("Pause");
+  const entered = useRef(false);
 
   const release = useCallback(() => waiters.current.splice(0).forEach((resolve) => resolve()), []);
+
+  const enter = useCallback(() => {
+    entered.current = true;
+    release();
+  }, [release]);
 
   const skip = useCallback(() => {
     skipping.current = true;
@@ -75,9 +77,7 @@ export default function OwlDelivery({ weekKey, prompt, weekLabel, replay, welcom
     if (playing.current || !scene) return;
     playing.current = true;
     skipping.current = false;
-    paused.current = false;
-    setPauseLabel("Pause");
-    if (welcome.current) welcome.current.dataset.paused = "false";
+    entered.current = false;
     const html = document.documentElement;
     html.dataset.intro = "play";
     const parts: DeliveryParts = {
@@ -90,13 +90,14 @@ export default function OwlDelivery({ weekKey, prompt, weekLabel, replay, welcom
     const previousInert = background.map(element => element.inert);
     background.forEach(element => { element.inert = true; });
     try {
-      skipButton.current?.focus({ preventScroll: true });
       if (withWelcome) {
-        if (storyControls.current) storyControls.current.hidden = false;
-        await playWelcome(welcome.current, timing, () => paused.current, () => skipping.current);
-        if (storyControls.current) storyControls.current.hidden = true;
+        // The welcome is a clean landing: Enter moves on, Escape still skips everything.
+        if (skipButton.current) skipButton.current.hidden = true;
+        await playWelcome(welcome.current, timing, () => entered.current, () => skipping.current);
         try { localStorage.setItem(WELCOME_KEY, "1"); } catch { /* Storage is optional. */ }
       }
+      if (skipButton.current) skipButton.current.hidden = false;
+      skipButton.current?.focus({ preventScroll: true });
       if (courier.current) courier.current.style.visibility = "";
       if (hero.current) hero.current.setAttribute("aria-hidden", "false");
       await deliverLetter(parts, timing);
@@ -115,7 +116,7 @@ export default function OwlDelivery({ weekKey, prompt, weekLabel, replay, welcom
       clearScripted(scene);
       background.forEach((element,index) => { element.inert = previousInert[index]; });
       hero.current?.setAttribute("aria-hidden", "true");
-      if (storyControls.current) storyControls.current.hidden = true;
+      if (skipButton.current) skipButton.current.hidden = false;
       playing.current = false;
       skipping.current = false;
       scene.querySelector<HTMLButtonElement>("[data-reveal='fab']")?.focus({ preventScroll: true });
@@ -123,12 +124,13 @@ export default function OwlDelivery({ weekKey, prompt, weekLabel, replay, welcom
   }, [sceneRef, weekKey]);
 
   // First visit this week: the boot script has already asked for the delivery. In-app
-  // navigations skip the boot script, so check here too.
+  // navigations skip the boot script, so check here too. Each weekly delivery opens on the
+  // welcome, whose Enter button brings in the owl with the new prompt.
   useEffect(() => {
     window.__hwIntro = true;
     let needsWelcome = false;
     try { needsWelcome = !localStorage.getItem(WELCOME_KEY); } catch { /* Keep the page usable without storage. */ }
-    if (document.documentElement.dataset.intro === "play" || !deliveredAlready(weekKey) || needsWelcome) void run(needsWelcome);
+    if (document.documentElement.dataset.intro === "play" || !deliveredAlready(weekKey) || needsWelcome) void run(true);
   }, [run, weekKey]);
 
   useEffect(() => {
@@ -150,11 +152,7 @@ export default function OwlDelivery({ weekKey, prompt, weekLabel, replay, welcom
 
   return (
     <div className={styles.intro} onClick={release} role="dialog" aria-modal="true" aria-label="Welcome to Hog Wumbia and this week’s prompt">
-      <WelcomeStory rootRef={welcome}/>
-      <div ref={storyControls} className={welcomeStyles.storyControls} hidden>
-        <button type="button" onClick={event => { event.stopPropagation(); paused.current = !paused.current; setPauseLabel(paused.current ? "Resume" : "Pause"); if (welcome.current) welcome.current.dataset.paused = String(paused.current); if (!paused.current) release(); }}>{pauseLabel}</button>
-        <button type="button" onClick={event => { event.stopPropagation(); paused.current = false; setPauseLabel("Pause"); if (welcome.current) welcome.current.dataset.paused = "false"; release(); }}>Next →</button>
-      </div>
+      <WelcomeStory rootRef={welcome} onEnter={enter}/>
       <div ref={courier} className={styles.courier} aria-hidden="true">
         <div ref={owl} className={styles.courierOwl}><OwlArt /></div>
         <div ref={envelope} className={styles.envelope}>

@@ -1,52 +1,74 @@
-import { GemIcon, Seal, SplitGemIcon } from "./art";
+import { Seal } from "./art";
 import { WELCOME_STORAGE_KEY } from "./boot-script";
 import type { Timing } from "./delivery-choreography";
 import styles from "./welcome.module.css";
 
 export const WELCOME_KEY = WELCOME_STORAGE_KEY;
-export const WELCOME_BEATS = [2800, 3000, 2700, 1400] as const;
+/** Reading time after each line before the next one rises in. */
+export const LINE_GAP_MS = 650;
+/** A short breath after the text before Enter appears. */
+export const ENTER_DELAY_MS = 450;
+/** Idle wait for Enter. Enter, Skip or a click anywhere releases it early. */
+const ENTER_IDLE_MS = 60_000;
 
-/** Whole panels glide into place; the copy stays still and readable. */
-export async function playWelcome(root: HTMLElement | null, timing: Timing, paused: () => boolean, skipping: () => boolean) {
-  if (!root) return;
+const RISE: Keyframe[] = [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }];
+// Individual `translate`/`scale` leave `transform` free for the button's hover lift.
+const ENTER_IN: Keyframe[] = [
+  { opacity: 0, translate: "0 12px", scale: "0.94", letterSpacing: "0.45em" },
+  { opacity: 1, translate: "0 0", scale: "1", letterSpacing: "0.2em" },
+];
+const FADE_OUT: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
+
+/** Each line rises in with a reading pause. Returns false once Skip is pressed. */
+async function revealLines(lines: HTMLElement[], timing: Timing, skipping: () => boolean): Promise<boolean> {
+  for (const line of lines) {
+    if (skipping()) return false;
+    await timing.animate(line, RISE, 520, "ease-out");
+    await timing.wait(LINE_GAP_MS);
+  }
+  return !skipping();
+}
+
+/** Brings Enter in after the text, then holds until Enter (or Skip) is pressed. */
+async function awaitEnter(enter: HTMLButtonElement, timing: Timing, entered: () => boolean, skipping: () => boolean): Promise<void> {
+  await timing.wait(ENTER_DELAY_MS);
+  if (skipping()) return;
+  enter.hidden = false;
+  enter.focus({ preventScroll: true });
+  await timing.animate(enter, ENTER_IN, 640, "cubic-bezier(.2,.9,.3,1.15)");
+  while (!entered() && !skipping()) await timing.wait(ENTER_IDLE_MS);
+}
+
+/** The welcome reads in line by line, then waits for Enter before the owl brings the prompt. */
+export async function playWelcome(root: HTMLElement | null, timing: Timing, entered: () => boolean, skipping: () => boolean): Promise<void> {
+  if (!root || skipping()) return;
+  const lines = Array.from(root.querySelectorAll<HTMLElement>("[data-welcome-line]"));
+  const enter = root.querySelector<HTMLButtonElement>("[data-welcome-enter]");
   root.hidden = false;
-  const beats = Array.from(root.querySelectorAll<HTMLElement>("[data-welcome-beat]"));
+  root.focus({ preventScroll: true });
   try {
-    for (const [index, beat] of beats.entries()) {
-      if (skipping()) break;
-      beat.hidden = false;
-      root.dataset.step = String(index);
-      await timing.animate(beat, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], 360, "ease-out");
-      await timing.wait(WELCOME_BEATS[index] ?? 2500);
-      while (paused() && !skipping()) await timing.wait(1000);
-      await timing.animate(beat, [{ opacity: 1 }, { opacity: 0 }], 200);
-      beat.hidden = true;
-    }
+    if (await revealLines(lines, timing, skipping) && enter) await awaitEnter(enter, timing, entered, skipping);
+    if (!skipping()) await Promise.all([...lines, enter].map(element => timing.animate(element, FADE_OUT, 220)));
   } finally {
-    beats.forEach(beat => { beat.hidden = true; });
+    if (enter) enter.hidden = true;
     root.hidden = true;
   }
 }
 
-export default function WelcomeStory({ rootRef }: { rootRef: React.RefObject<HTMLDivElement | null> }) {
-  return <div ref={rootRef} className={styles.welcome} hidden>
+interface WelcomeStoryProps {
+  rootRef: React.RefObject<HTMLDivElement | null>;
+  onEnter: () => void;
+}
+
+export default function WelcomeStory({ rootRef, onEnter }: WelcomeStoryProps) {
+  return <div ref={rootRef} className={styles.welcome} hidden tabIndex={-1}>
     <div className={styles.backdrop} aria-hidden="true" />
-    <div data-welcome-beat hidden className={styles.beat}>
-      <div className={styles.cards} aria-hidden="true"><span className={styles.backCard}>Campus<br/>chaos.</span><span className={styles.frontCard}><Seal size={42}/><span>Wizard-level<br/><em>pettiness.</em></span></span></div>
-      <h2>Columbia is the joke.<br/><em>You write the punchline.</em></h2>
+    <div className={styles.panel}>
+      <span data-welcome-line className={styles.seal} aria-hidden="true"><Seal size={48}/></span>
+      <h2 data-welcome-line className={styles.title}>Welcome to <em>Hog Wumbia</em>,</h2>
+      <p data-welcome-line className={styles.lede}>where you may find Voldemort sipping on Joe’s and Hagrid doing PE basketball.</p>
+      <p data-welcome-line className={styles.cta}>Reveal this week’s prompt and create a funny Owl Post.</p>
+      <button type="button" data-welcome-enter hidden className={styles.enter} onClick={event => { event.stopPropagation(); onEnter(); }}>Enter</button>
     </div>
-    <div data-welcome-beat hidden className={styles.beat}>
-      <div className={styles.voteArt} aria-hidden="true"><span><GemIcon/>+1</span><span><SplitGemIcon/>−1</span></div>
-      <h2>Laughed? Upvote.<br/><em>Cringed? Downvote.</em></h2>
-    </div>
-    <div data-welcome-beat hidden className={styles.beat}>
-      <div className={styles.houses} aria-hidden="true">{["gryffindor", "hufflepuff", "ravenclaw", "slytherin"].map((house,i)=><span key={house} data-house={house}><i style={{"--fill": `${36+i*14}%`} as React.CSSProperties}/><GemIcon/><small>{house.slice(0,1).toUpperCase()}</small></span>)}</div>
-      <h2>Make them laugh.<br/><em>Make your house proud.</em></h2>
-    </div>
-    <div data-welcome-beat hidden className={`${styles.beat} ${styles.handoff}`}>
-      <span className={styles.spark} aria-hidden="true">✦</span>
-      <h2>Oh look.<br/><em>Here’s our owl.</em></h2>
-    </div>
-    <div className={styles.progress} aria-hidden="true"><i/><i/><i/><i/></div>
   </div>;
 }
