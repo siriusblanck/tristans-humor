@@ -11,6 +11,7 @@
 .panel{position:absolute;inset:0;display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:start;padding:64px 72px 48px}
 .seal{grid-column:1;grid-row:1}.title{grid-column:1;grid-row:2}
 .body{grid-column:2;grid-row:3;margin:.35em 0 0 -.3em}
+.action{grid-column:1 / -1;grid-row:4;justify-self:center;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:76px}
 /* On the scaled desktop stage, span the whole window so "top left" and "right edge" mean the screen's. */
 @media (min-width:1024px) and (min-height:600px){
  .panel{inset:auto;left:50%;top:50%;width:calc(100vw / var(--s,1));height:calc(100dvh / var(--s,1));transform:translate(-50%,-50%)}
@@ -27,8 +28,8 @@
 .swash path{fill:none;stroke:var(--columbia);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .lede{font:400 40px/1.22 var(--f-voice);margin:0;text-wrap:pretty}
-.cta{font:400 18px/1.4 var(--f-voice);color:#cdd7f0;margin:22px 0 0;text-wrap:pretty}
-.enter{position:relative;margin-top:34px;min-width:184px;height:56px;padding:0 38px;border:0;border-radius:999px;background:var(--grain),var(--parchment);color:var(--ink);font:17px/1 var(--f-label);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 34px rgba(3,6,20,.55),inset 0 -3px 0 rgba(43,34,25,.14);transition:transform .18s var(--ease-settle),box-shadow .2s}
+.cta{font:400 18px/1.4 var(--f-voice);color:#cdd7f0;margin:0;text-wrap:balance}
+.enter{position:relative;margin-top:14px;min-width:184px;height:56px;padding:0 38px;border:0;border-radius:999px;background:var(--grain),var(--parchment);color:var(--ink);font:17px/1 var(--f-label);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 34px rgba(3,6,20,.55),inset 0 -3px 0 rgba(43,34,25,.14);transition:transform .18s var(--ease-settle),box-shadow .2s}
 .enter:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(3,6,20,.6),0 0 0 7px rgba(242,196,107,.18),inset 0 -3px 0 rgba(43,34,25,.14)}
 .enter:active{transform:translateY(1px)}
 /* Enter takes focus when it arrives, so keep the ring visible but light. */
@@ -37,7 +38,7 @@
 .enter::after{content:"";position:absolute;inset:-7px;border-radius:inherit;border:1px solid rgba(242,196,107,.5);opacity:0;pointer-events:none;animation:halo 2.6s ease-out 1.2s infinite}
 @keyframes halo{0%{opacity:.85;transform:scale(.96)}100%{opacity:0;transform:scale(1.2)}}
 @media not ((min-width: 1024px) and (min-height: 600px)){
- .panel{grid-template-columns:minmax(0,1fr);padding:40px 24px 90px}.body{grid-column:1;margin:18px 0 0 1.4rem}.title{font-size:40px}.lede{font-size:27px}.cta{font-size:16px;margin-top:16px}.enter{height:52px;margin-top:26px}
+ .panel{grid-template-columns:minmax(0,1fr);padding:40px 24px 90px}.body{grid-column:1;margin:18px 0 0 1.4rem}.title{font-size:40px}.lede{font-size:27px}.action{margin-top:44px}.cta{font-size:16px}.enter{height:52px;margin-top:12px}
 }
-@media(max-height:550px){.seal{display:none}.title{font-size:34px}.lede{font-size:22px}.cta{font-size:15px;margin-top:10px}.enter{height:46px;margin-top:16px}.panel{padding-top:28px;padding-bottom:28px}.body{margin-top:10px}}
+@media(max-height:550px){.seal{display:none}.title{font-size:34px}.lede{font-size:22px}.action{margin-top:24px}.cta{font-size:15px}.enter{height:46px;margin-top:10px}.panel{padding-top:28px;padding-bottom:28px}.body{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.welcome *,.welcome *::after{animation:none!important;transition:none!important}}

@@ -137,6 +137,9 @@ export default function WelcomeStory({ rootRef, onEnter }: WelcomeStoryProps) {
       {/* Starts under the title's comma and runs to the right edge. */}
       <div className={styles.body}>
         <p data-welcome-line className={styles.lede}><InkText segments={LEDE} /></p>
+      </div>
+      {/* The call to action and Enter travel together, centred below the body. */}
+      <div className={styles.action}>
         <p data-welcome-line className={styles.cta}><InkText segments={CALL} /></p>
         <button type="button" data-welcome-enter hidden className={styles.enter} onClick={event => { event.stopPropagation(); onEnter(); }}>Enter</button>
       </div>
