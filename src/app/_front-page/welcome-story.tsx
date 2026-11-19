@@ -134,9 +134,12 @@ export default function WelcomeStory({ rootRef, onEnter }: WelcomeStoryProps) {
     <div className={styles.panel}>
       <span data-welcome-line className={styles.seal} aria-hidden="true"><Seal size={48}/></span>
       <h2 data-welcome-line className={styles.title}><InkText segments={TITLE} swash /></h2>
-      <p data-welcome-line className={styles.lede}><InkText segments={LEDE} /></p>
-      <p data-welcome-line className={styles.cta}><InkText segments={CALL} /></p>
-      <button type="button" data-welcome-enter hidden className={styles.enter} onClick={event => { event.stopPropagation(); onEnter(); }}>Enter</button>
+      {/* Starts under the title's comma and runs to the right edge. */}
+      <div className={styles.body}>
+        <p data-welcome-line className={styles.lede}><InkText segments={LEDE} /></p>
+        <p data-welcome-line className={styles.cta}><InkText segments={CALL} /></p>
+        <button type="button" data-welcome-enter hidden className={styles.enter} onClick={event => { event.stopPropagation(); onEnter(); }}>Enter</button>
+      </div>
     </div>
   </div>;
 }
