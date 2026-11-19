@@ -35,7 +35,8 @@
   --f-mark: var(--font-grenze), "UnifrakturMaguntia", Georgia, serif;
   --f-voice: var(--font-fell), Georgia, "Times New Roman", serif;
   --f-label: var(--font-fell-sc), var(--font-fell), Georgia, serif;
-  --f-ui: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* No Arial anywhere: system UI faces stand in until Geist loads. */
+  --f-ui: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-num: var(--font-geist-mono), ui-monospace, Menlo, monospace;
   --ease-flight: cubic-bezier(0.3, 0, 0.2, 1);
   --ease-settle: cubic-bezier(0.2, 0.9, 0.3, 1.25);
@@ -54,7 +55,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--f-ui);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -65,7 +66,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--f-ui);
   margin: 0;
 }
 
@@ -186,7 +187,7 @@ button:disabled {
 }
 
 .public-info h1 {
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-family: var(--f-ui);
   font-size: clamp(2.4rem, 6vw, 4rem);
   font-weight: 600;
   letter-spacing: -0.07em;
@@ -217,7 +218,7 @@ button:disabled {
 }
 
 .error-screen h1 {
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-family: var(--f-ui);
   font-size: clamp(3.5rem, 6.8vw, 6.2rem);
   font-weight: 700;
   letter-spacing: -0.075em;

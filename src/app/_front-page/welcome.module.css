@@ -12,9 +12,15 @@
 .panel [data-welcome-line]{opacity:0}
 .seal{display:block;margin-bottom:22px;filter:drop-shadow(0 6px 18px #0006)}
 .title{font:400 58px/1.05 var(--f-voice);letter-spacing:-.02em;margin:0;text-wrap:balance}
-.title em{color:var(--columbia)}
+.emphasis{position:relative;display:inline-block;color:var(--columbia)}
+/* Words stay whole; each letter is its own box so it can be inked in separately. */
+.word{display:inline-block;white-space:nowrap}
+.panel [data-ink]{display:inline-block;opacity:0;transform-origin:30% 80%}
+.swash{position:absolute;left:-3%;bottom:-.2em;width:106%;height:.34em;overflow:visible;pointer-events:none}
+.swash path{fill:none;stroke:var(--columbia);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .lede{font:400 27px/1.32 var(--f-voice);max-width:27ch;margin:16px 0 0;text-wrap:balance}
-.cta{font:15px/1.5 var(--f-ui);letter-spacing:.02em;color:#c3cde8;max-width:36ch;margin:24px 0 0;text-wrap:balance}
+.cta{font:400 24px/1.35 var(--f-voice);color:#cdd7f0;max-width:30ch;margin:22px 0 0;text-wrap:balance}
 .enter{position:relative;margin-top:34px;min-width:184px;height:56px;padding:0 38px;border:0;border-radius:999px;background:var(--grain),var(--parchment);color:var(--ink);font:17px/1 var(--f-label);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 34px rgba(3,6,20,.55),inset 0 -3px 0 rgba(43,34,25,.14);transition:transform .18s var(--ease-settle),box-shadow .2s}
 .enter:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(3,6,20,.6),0 0 0 7px rgba(242,196,107,.18),inset 0 -3px 0 rgba(43,34,25,.14)}
 .enter:active{transform:translateY(1px)}
@@ -24,7 +30,7 @@
 .enter::after{content:"";position:absolute;inset:-7px;border-radius:inherit;border:1px solid rgba(242,196,107,.5);opacity:0;pointer-events:none;animation:halo 2.6s ease-out 1.2s infinite}
 @keyframes halo{0%{opacity:.85;transform:scale(.96)}100%{opacity:0;transform:scale(1.2)}}
 @media not ((min-width: 1024px) and (min-height: 600px)){
- .panel{padding:24px 22px 90px}.title{font-size:40px}.lede{font-size:21px;margin-top:12px}.cta{font-size:14px;margin-top:18px}.enter{height:52px;margin-top:28px}
+ .panel{padding:24px 22px 90px}.title{font-size:40px}.lede{font-size:21px;margin-top:12px}.cta{font-size:19px;margin-top:16px}.enter{height:52px;margin-top:28px}
 }
-@media(max-height:550px){.seal{display:none}.title{font-size:34px}.lede{font-size:19px;margin-top:8px}.cta{margin-top:10px}.enter{height:46px;margin-top:16px}.panel{padding-bottom:40px}}
+@media(max-height:550px){.seal{display:none}.title{font-size:34px}.lede{font-size:19px;margin-top:8px}.cta{font-size:17px;margin-top:10px}.enter{height:46px;margin-top:16px}.panel{padding-bottom:40px}}
 @media(prefers-reduced-motion:reduce){.welcome *,.welcome *::after{animation:none!important;transition:none!important}}

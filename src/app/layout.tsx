@@ -8,16 +8,22 @@ import "./globals.css";
 // captions, letters, labels), Geist is the interface (points, counters, hints).
 const geistSans = Geist({
   variable: "--font-geist-sans",
+  adjustFontFallback: false, // the automatic fallback is a resized local Arial
+  fallback: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  adjustFontFallback: false, // the automatic fallback is a resized local Arial
+  fallback: ["ui-monospace", "Menlo", "monospace"],
   subsets: ["latin"],
 });
 
 const grenze = Grenze_Gotisch({
   variable: "--font-grenze",
+  adjustFontFallback: false, // the automatic fallback is a resized local Arial
+  fallback: ["UnifrakturMaguntia", "Georgia", "serif"],
   weight: "800",
   subsets: ["latin"],
 });
